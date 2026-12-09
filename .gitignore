@@ -9,3 +9,4 @@ ffprobe.exe
 ffplay.exe
 *.mkv
 *.mp4
+*.pxo
