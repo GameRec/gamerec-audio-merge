@@ -12,7 +12,6 @@ from PIL import Image
 import customtkinter as ctk
 from tkinterdnd2 import DND_FILES, TkinterDnD
 
-# Konfiguracja wyglądu GameRec
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
 
@@ -26,9 +25,8 @@ TEXT_MUTED = "#8E929F"
 SUCCESS_COLOR = "#2ECC71"
 ERROR_COLOR = "#E74C3C"
 
-# Linki społecznościowe i wsparcia
 URL_WEBSITE = "https://gamerec.org"
-URL_GITHUB = "https://github.com/gamerec"
+URL_GITHUB = "https://github.com/GameRec/gamerec-audio-merge"
 URL_COFFEE = "https://ko-fi.com/gamerec"
 
 TRANSLATIONS = {
@@ -102,13 +100,13 @@ TRANSLATIONS = {
 
 
 def resource_path(relative_path):
-    """Zwraca ścieżkę do zasobów spakowanych w PyInstallerze (_MEIPASS) lub obok skryptu."""
+    """Resolve path to bundled resources (PyInstaller _MEIPASS) or local script directory."""
     base_path = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
     return os.path.join(base_path, relative_path)
 
 
 def app_dir_path(filename):
-    """Zwraca ścieżkę obok pliku .exe (lub .py) dla zewnętrznych binarek jak ffmpeg.exe."""
+    """Resolve path relative to the executable or script directory for external binaries."""
     if getattr(sys, "frozen", False):
         base_dir = os.path.dirname(sys.executable)
     else:
@@ -117,7 +115,7 @@ def app_dir_path(filename):
 
 
 def resolve_tool(tool_name):
-    """Szuka narzędzia obok programu (.exe), a jeśli nie ma — w systemowym PATH."""
+    """Locate an external binary next to the app executable first, falling back to system PATH."""
     exe_name = f"{tool_name}.exe" if os.name == "nt" else tool_name
     local_candidate = app_dir_path(exe_name)
     if os.path.isfile(local_candidate):
@@ -135,12 +133,11 @@ class GameRecAudioMerger(TkDnDWrapper):
     def __init__(self):
         super().__init__()
 
-        self.lang = "EN"  # Domyślny język startowy: Angielski
+        self.lang = "EN"
         self.title("GameRec Audio Merger")
         self.geometry("780x610")
         self.configure(fg_color=BG_DARK)
 
-        # Okno bezramkowe
         self.overrideredirect(True)
         self._center_window(780, 610)
         self._setup_window_icon_and_taskbar()
@@ -220,7 +217,6 @@ class GameRecAudioMerger(TkDnDWrapper):
             return
         self.lang = new_lang
 
-        # Aktualizacja etykiet UI
         self.lbl_queue_title.configure(text=self.t("queue_title"))
         self.btn_clear.configure(text=self.t("btn_clear"))
         self.btn_add.configure(text=self.t("btn_add"))
@@ -243,7 +239,6 @@ class GameRecAudioMerger(TkDnDWrapper):
             else:
                 self.status_label.configure(text=self.t("status_ready"), text_color=TEXT_MUTED)
 
-        # Odświeżenie statusów elementów już znajdujących się na liście
         for item in self.file_queue:
             st = item["status"]
             if st == "pending":
@@ -261,7 +256,7 @@ class GameRecAudioMerger(TkDnDWrapper):
         )
         outer_border.pack(fill="both", expand=True)
 
-        # --- WŁASNY PASEK TYTUŁU ---
+        # Custom titlebar
         titlebar = ctk.CTkFrame(outer_border, fg_color=TITLEBAR_BG, height=48, corner_radius=0)
         titlebar.pack(fill="x", side="top", padx=1, pady=(1, 0))
         titlebar.pack_propagate(False)
@@ -295,7 +290,6 @@ class GameRecAudioMerger(TkDnDWrapper):
             widget.bind("<Button-1>", self._start_move)
             widget.bind("<B1-Motion>", self._do_move)
 
-        # Przyciski kontrolne okna (prawy górny róg)
         btn_close = ctk.CTkButton(
             titlebar,
             text="✕",
@@ -324,7 +318,6 @@ class GameRecAudioMerger(TkDnDWrapper):
         )
         btn_min.pack(side="right", padx=2)
 
-        # Przełącznik języka EN / PL
         self.lang_switch = ctk.CTkSegmentedButton(
             titlebar,
             values=["EN", "PL"],
@@ -340,7 +333,7 @@ class GameRecAudioMerger(TkDnDWrapper):
         self.lang_switch.set("EN")
         self.lang_switch.pack(side="right", padx=(0, 12))
 
-        # --- STREFA DRAG & DROP / LISTA PLIKÓW ---
+        # File queue & drop zone
         list_container = ctk.CTkFrame(outer_border, fg_color=CARD_BG, corner_radius=12, border_width=1, border_color="#2D313B")
         list_container.pack(fill="both", expand=True, padx=20, pady=(16, 10))
 
@@ -391,7 +384,7 @@ class GameRecAudioMerger(TkDnDWrapper):
         )
         self.empty_placeholder.pack(expand=True, pady=35)
 
-        # --- ŚCIEŻKA ZAPISU ---
+        # Output directory selector
         out_frame = ctk.CTkFrame(outer_border, fg_color=CARD_BG, corner_radius=12, border_width=1, border_color="#2D313B")
         out_frame.pack(fill="x", padx=20, pady=(2, 10))
 
@@ -428,7 +421,7 @@ class GameRecAudioMerger(TkDnDWrapper):
         )
         self.btn_browse.pack(side="left")
 
-        # --- PASEK AKCJI ---
+        # Status & action bar
         action_bar = ctk.CTkFrame(outer_border, fg_color="transparent")
         action_bar.pack(fill="x", padx=20, pady=(2, 10))
 
@@ -453,7 +446,7 @@ class GameRecAudioMerger(TkDnDWrapper):
         )
         self.btn_start.pack(side="right")
 
-        # --- STOPKA Z LINKAMI I "POSTAW KAWĘ" ---
+        # Footer links
         footer_links = ctk.CTkFrame(outer_border, fg_color=TITLEBAR_BG, height=42, corner_radius=0)
         footer_links.pack(fill="x", side="bottom", padx=1, pady=(0, 1))
         footer_links.pack_propagate(False)
