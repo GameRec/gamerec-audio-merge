@@ -1,0 +1,11 @@
+```gitignore
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.spec
+ffmpeg.exe
+ffprobe.exe
+ffplay.exe
+*.mkv
+*.mp4
